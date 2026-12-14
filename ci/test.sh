@@ -5,6 +5,7 @@ fixture_dir=$(mktemp -d)
 trap 'rm -r -- "$fixture_dir"' EXIT
 
 bash -n ci/*.sh diy-part*.sh
+bash ci/verify-feed-pins.sh ci/feeds.conf.pinned
 
 # Provisioning and compilation must never mutate a developer/production host.
 for script in install-deps compile-firmware; do
@@ -100,6 +101,7 @@ set -e
 [[ $publication_status == 1 ]] || { echo 'TEST_FAILED: mismatched artifact reached publication' >&2; exit 1; }
 
 python3 -B ci/test_releases.py
+python3 -B ci/test_feed_pins.py
 python3 -B ci/test_notifications.py
 python3 -B ci/test_statistics.py
 sh -n files/etc/hotplug.d/net/30-sqm-highflow

@@ -2,8 +2,13 @@
 
 ## 当前固件构建
 
-构建基线已更新至 **OpenWrt 25.12.6 / x86_64**，GitHub Actions 使用
-Ubuntu 24.04 LTS，后续统一在 `master` 维护。只有推送到 `master` 的最新提交
+当前构建版本为 **25.12.6-follow.20261215 / x86_64**：跟进官方
+`openwrt-25.12` 维护分支，固定源码 `ca1f530fcfd20452d1f9b896c84236a8204ccd92`，
+内核 **6.12.121**，五个 feeds 的提交由 `ci/feeds.conf.pinned` 固定。
+这是基于正式版 25.12.6 之后更新的维护分支快照，并非新的官方正式发行版。
+主要跟进 PPPoE 会话查找、dnsmasq/BusyBox/Mbed TLS 安全修复、VMware 网卡
+提前加载，以及 APK 升级配置保留修复；细节见[上游审查记录](docs/upstream-review.md)。
+GitHub Actions 使用 Ubuntu 24.04 LTS，后续统一在 `master` 维护。只有推送到 `master` 的最新提交
 信息包含 `[publish]` 标记时才编译固件并发布。所有分支的普通 push，以及目标为
 `master` 的 PR，都会执行 `Checks`：脚本/打包校验测试、工作流语法检查、
 固定 OpenWrt 与 feeds 下的真实配置解析。检查失败会阻止带标记提交的构建和发布。

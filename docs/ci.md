@@ -42,7 +42,9 @@ EFI、ext4、initramfs 和 tar 格式已禁用；上游仍生成的内部 kernel
 | 文件 | 职责 |
 | --- | --- |
 | `ci/install-deps.sh` | 在 GitHub 官方临时 runner 上安装对应依赖；只有 build 模式回收 SDK 空间 |
-| `ci/prepare-source.sh` | 两组任务共用：校验源提交、保留上游 feeds 文件、逐个核对 feed 提交、解析配置并保存来源记录 |
+| `ci/prepare-source.sh` | 两组任务共用：按精确 SHA 获取源码，保留上游 feeds 文件，安装固定清单，解析配置并保存来源记录 |
+| `ci/feeds.conf.pinned` | 五个 feed 的精确提交清单，随上游跟进一起更新 |
+| `ci/verify-feed-pins.sh` | 拒绝移动引用、重复/缺失 feed，并核对实际 checkout 的 SHA |
 | `ci/compile-firmware.sh` | 下载包源码、并行编译，失败后单线程重试；仅允许官方临时 runner |
 | `ci/validate-config.sh` | 拒绝丢失的功能设置和禁止的软件替代项 |
 | `ci/stage-firmware.sh` | 校验镜像、全部显式选择的软件包及 SHA256，整理发布文件 |
@@ -51,12 +53,16 @@ EFI、ext4、initramfs 和 tar 格式已禁用；上游仍生成的内部 kernel
 | `ci/notify_discord.py` | 仅转发白名单 CI 状态，使用 Python 标准库，无第三方通知 Action |
 
 `build-openwrt.yml` 只保留任务编排、权限、触发条件和产物传递。
-上游版本及提交只在其顶层 env 维护。版本检查工作流读取同一处配置。
+构建版本 `OPENWRT_REF`、正式版基线 `OPENWRT_BASE_REF` 与精确源提交
+`OPENWRT_COMMIT` 在其顶层 env 维护；feeds 固定在 `ci/feeds.conf.pinned`。
+版本检查工作流比较正式版基线与官方最新正式版，避免把 follow 后缀误报成新正式版。
 Checks 与固件构建分别在独立 runner 上使用同一个准备脚本，避免两套准备逻辑漂移；
 不跨任务传递可执行构建目录。所有官方 Actions 固定完整提交 SHA。
 
 上游模板已经归档，具体审查见 [上游记录](upstream-review.md)。适配以官方稳定版
-和该版本的固定 feeds 为准。`diy-part1.sh` 保留为上游兼容入口，但不得改变 release
+或明确标注日期的维护分支快照为准，源码和 feeds 均固定精确提交。
+`v25.12.6-follow.YYYYMMDD` 不冒充新的官方正式版。获取源码只 fetch 固定 SHA，
+不通过移动分支解析构建来源。`diy-part1.sh` 保留为上游兼容入口，但不得改变已审查
 的 feed pins；`diy-part2.sh` 在功能种子和 files 合入后运行，其结果同样必须通过配置检查。
 
 ## Discord 通知与隐私

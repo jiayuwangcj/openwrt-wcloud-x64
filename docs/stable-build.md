@@ -1,11 +1,18 @@
-# Stable firmware build (updated 2026-10-25)
+# Pinned firmware build (updated 2026-12-15)
 
 ## Baseline and CI
 
-- OpenWrt **25.12.6**, commit `64900e756efa667774214f9c6b17c113222e01f7`.
+- Build identity **25.12.6-follow.20261215**, source commit
+  `ca1f530fcfd20452d1f9b896c84236a8204ccd92` on `openwrt-25.12`, kernel **6.12.121**.
+- Official stable baseline remains **25.12.6**. The follow build is a maintenance-branch
+  snapshot, not an official service release; its dated suffix distinguishes Release
+  tags, artifacts and provenance. The upstream firmware version may say `25.12-SNAPSHOT`.
 - OpenWrt calls this a supported stable series, not a separately designated LTS.
 - GitHub standard hosted **Ubuntu 24.04 LTS**, not retired `ubuntu-20.04`.
-- The tag's own `feeds.conf.default` pins all feed commits; do not replace them with moving heads.
+- Fetch the exact source SHA directly, never the moving maintenance-branch tip.
+- All five feeds are fixed in `ci/feeds.conf.pinned`. Preserve the upstream default
+  separately for diagnostics, install the reviewed manifest, and verify every feed
+  checkout against it. Reject moving refs, duplicate names and missing feeds.
 - Every branch push and every PR targeting `master` runs the `Checks` job:
   shell/build-harness tests, actionlint, and actual `make defconfig` plus strict
   setting validation against the pinned OpenWrt source and release feeds.
@@ -79,7 +86,7 @@ The production userspace tunnel remains untouched. Its qualification/port-handof
 supervision and route-lease workflow is not automatically replaced by stock WireGuard.
 Validate any transition in an isolated console-backed VM before changing production.
 
-## Upgrade safety: 22.03.0 to 25.12.6
+## Upgrade safety: 22.03.0 to 25.12 / follow snapshots
 
 Building is not permission to install. Do not remotely flash/reboot production
 wrt1/wrt2, or copy an old overlay wholesale to test this image.

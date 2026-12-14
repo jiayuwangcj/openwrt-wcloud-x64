@@ -85,6 +85,28 @@ class ReleaseTests(unittest.TestCase):
             self.assertNotEqual(self.run_script("release-tag.sh", mode).returncode, 0)
         self.assertFalse(any("POST" in call for call in self.calls()))
 
+    def test_follow_snapshot_reserves_and_publishes_a_distinct_tag(self):
+        version = "v25.12.6-follow.20261215"
+        self.env["OPENWRT_REF"] = version
+        expected = f"{version}-x86-64-123"
+        (self.firmware / "build-provenance.txt").write_text(
+            f"Configuration commit: {SOURCE}\nOpenWrt: {version} (upstream)\n")
+        result = self.run_script("release-tag.sh", "prepare")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), expected)
+        result = self.run_script("publish-release.sh", self.firmware)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        create = next(call for call in self.calls() if call[:2] == ["release", "create"])
+        self.assertEqual(create[2], expected)
+        self.assertIn("--verify-tag", create)
+
+    def test_invalid_build_identifiers_never_reach_github(self):
+        for version in ("openwrt-25.12", "v25.12.6-follow.latest", "v25.12.6/other"):
+            with self.subTest(version=version):
+                self.env["OPENWRT_REF"] = version
+                self.assertNotEqual(self.run_script("release-tag.sh", "prepare").returncode, 0)
+                self.assertEqual(self.calls(), [])
+
     def test_publication_cannot_create_a_missing_tag(self):
         result = self.run_script("publish-release.sh", self.firmware)
         self.assertNotEqual(result.returncode, 0)

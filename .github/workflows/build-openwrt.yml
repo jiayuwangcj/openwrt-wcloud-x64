@@ -8,10 +8,11 @@ on:
 permissions:
   contents: read
 
-# Single source of truth for the reviewed stable release and its upstream feeds.
+# Reviewed build identity and exact upstream source; feeds are locked separately.
 env:
-  OPENWRT_REF: v25.12.6
-  OPENWRT_COMMIT: 64900e756efa667774214f9c6b17c113222e01f7
+  OPENWRT_REF: v25.12.6-follow.20261215
+  OPENWRT_BASE_REF: v25.12.6
+  OPENWRT_COMMIT: ca1f530fcfd20452d1f9b896c84236a8204ccd92
   TZ: Asia/Shanghai
 
 defaults:
@@ -38,7 +39,7 @@ jobs:
       - name: Install configuration check dependencies
         run: bash ci/install-deps.sh check
 
-      - name: Verify stable source, feed pins and resolved configuration
+      - name: Verify pinned source, feed pins and resolved configuration
         run: bash ci/prepare-source.sh "$RUNNER_TEMP/openwrt" "$RUNNER_TEMP/diagnostics"
 
       - name: Upload configuration diagnostics

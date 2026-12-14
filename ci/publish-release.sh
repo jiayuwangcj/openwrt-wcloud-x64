@@ -29,6 +29,10 @@ notes=$(mktemp)
 trap 'rm -f -- "$notes"' EXIT
 cat > "$notes" <<EOF
 OpenWrt ${OPENWRT_REF}, x86-64, from pinned source ${OPENWRT_COMMIT}.
+Versions with a -follow.YYYYMMDD suffix are reviewed maintenance-branch snapshots,
+not new official OpenWrt service releases. Source and feeds are fixed to exact commits.
+
+Follow update notes: https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/docs/upstream-review.md
 
 Includes standard WireGuard, SQM/CAKE, SmartDNS, script runtimes and diagnostic tools.
 Required packages and firmware SHA256 checksums passed CI validation.

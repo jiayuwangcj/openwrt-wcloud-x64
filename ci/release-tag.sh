@@ -6,7 +6,7 @@ set -euo pipefail
 for required in GH_TOKEN GITHUB_REPOSITORY GITHUB_SHA GITHUB_RUN_ID OPENWRT_REF; do
     [[ -n ${!required:-} ]] || { echo "RELEASE_ENV_MISSING: $required" >&2; exit 1; }
 done
-[[ $GITHUB_SHA =~ ^[0-9a-f]{40}$ && $GITHUB_RUN_ID =~ ^[0-9]+$ && $OPENWRT_REF =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+[[ $GITHUB_SHA =~ ^[0-9a-f]{40}$ && $GITHUB_RUN_ID =~ ^[0-9]+$ && $OPENWRT_REF =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-follow\.[0-9]{8})?$ ]] || {
     echo 'RELEASE_ID_INVALID' >&2; exit 1;
 }
 # Keep the same tag when only a failed publication job is retried.

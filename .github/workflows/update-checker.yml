@@ -22,11 +22,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          pinned=$(sed -nE 's/^  OPENWRT_REF: (v[0-9.]+)$/\1/p' .github/workflows/build-openwrt.yml)
+          pinned=$(sed -nE 's/^  OPENWRT_BASE_REF: (v[0-9.]+)$/\1/p' .github/workflows/build-openwrt.yml)
+          build=$(sed -nE 's/^  OPENWRT_REF: ([^[:space:]]+)$/\1/p' .github/workflows/build-openwrt.yml)
           test -n "$pinned"
+          test -n "$build"
           latest=$(gh api repos/openwrt/openwrt/releases/latest --jq .tag_name)
-          printf 'Reviewed build: `%s`\n\nUpstream latest: `%s`\n' "$pinned" "$latest" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Reviewed build: `%s`\n\nOfficial baseline: `%s`\n\nUpstream latest: `%s`\n' "$build" "$pinned" "$latest" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$pinned" != "$latest" ]]; then
             echo '::notice::A different stable release is available; review its changes and pinned feeds before updating.'
           fi
-          echo 'Builds use a reviewed pinned release; this check does not update or dispatch builds.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Builds use reviewed exact source/feed pins; this check does not update or dispatch builds.' >> "$GITHUB_STEP_SUMMARY"
